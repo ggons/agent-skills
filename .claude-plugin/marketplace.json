@@ -1,0 +1,12 @@
+{
+  "name": "ggons-agent-skills",
+  "description": "Agent skills from daily production front-end work",
+  "owner": { "name": "ggons", "url": "https://github.com/ggons" },
+  "plugins": [
+    {
+      "name": "count-integrity",
+      "source": "./",
+      "description": "Check a count before you report it: comments, partial names, wrapped expressions, stale branches, gates that checked zero files."
+    }
+  ]
+}

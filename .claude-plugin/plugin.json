@@ -1,0 +1,10 @@
+{
+  "name": "count-integrity",
+  "version": "1.0.0",
+  "description": "Check a count before you report it: comments, partial names, wrapped expressions, stale branches, gates that checked zero files.",
+  "author": { "name": "ggons", "url": "https://github.com/ggons" },
+  "homepage": "https://github.com/ggons/agent-skills",
+  "repository": "https://github.com/ggons/agent-skills",
+  "license": "MIT",
+  "keywords": ["audit", "grep", "code-search", "dead-code", "migration"]
+}

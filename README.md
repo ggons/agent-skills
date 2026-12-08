@@ -4,7 +4,7 @@ Skills for AI coding agents, taken from months of daily use on a production fron
 
 | Skill | What it does |
 |---|---|
-| [`count-integrity`](count-integrity/SKILL.md) | Makes an agent check a number before it reports it: "47 call sites", "nothing uses this", "lint passed", "12 files left to migrate". It covers the ways grep-style counts go silently wrong — comments counted as code, partial names, wrapped multi-line expressions, a stale branch instead of the base ref, a gate that checked zero files, piped output that swallows the exit code. Ships with a script that counts live code correctly. |
+| [`count-integrity`](skills/count-integrity/SKILL.md) | Makes an agent check a number before it reports it: "47 call sites", "nothing uses this", "lint passed", "12 files left to migrate". It covers the ways grep-style counts go silently wrong — comments counted as code, partial names, wrapped multi-line expressions, a stale branch instead of the base ref, a gate that checked zero files, piped output that swallows the exit code. Ships with a script that counts live code correctly. |
 
 ## Does it help? Measured
 
@@ -22,40 +22,44 @@ What this says, honestly:
 - **Small, fast models don't.** Without the skill, Haiku counted 6 lines inside a commented-out block as live code, every time. With it, Haiku ran the script and matched the large models at about a tenth of their cost.
 - The skill only helps when the agent actually loads it. An earlier description loaded it in 2 runs out of 5; the current one, written around the questions people actually ask ("how many", "is X still used"), loaded it 6 times out of 6.
 
-Reproduce it with any agent CLI: [`count-integrity/bench/`](count-integrity/bench/run.sh).
+Reproduce it with any agent CLI: [`skills/count-integrity/bench/`](skills/count-integrity/bench/run.sh).
 
 ```bash
-AGENT_CMD='claude -p "$PROMPT" --model haiku --allowedTools Read,Grep,Glob,Bash,Skill' count-integrity/bench/run.sh 5
-AGENT_CMD='codex exec --skip-git-repo-check -s read-only "$PROMPT"' count-integrity/bench/run.sh 5
+AGENT_CMD='claude -p "$PROMPT" --model haiku --allowedTools Read,Grep,Glob,Bash,Skill' skills/count-integrity/bench/run.sh 5
+AGENT_CMD='codex exec --skip-git-repo-check -s read-only "$PROMPT"' skills/count-integrity/bench/run.sh 5
 ```
 
 ## Install
 
-```bash
-git clone https://github.com/ggons/agent-skills
+**Claude Code** — one line, inside a session:
+
+```
+/plugin install count-integrity --marketplace ggons/agent-skills
 ```
 
-Copy the skill folder to wherever your agent looks for skills:
-
-| Agent | Where |
-|---|---|
-| Claude Code | `~/.claude/skills/` (every project) or `.claude/skills/` (one project) |
-| Codex CLI | `.agents/skills/` in the project (tested); for every project, see the Codex docs |
-| Others that read `SKILL.md` | see your agent's docs |
+Or from your shell:
 
 ```bash
-cp -r agent-skills/count-integrity ~/.claude/skills/     # Claude Code
-cp -r agent-skills/count-integrity .agents/skills/       # Codex CLI, this project
+claude plugin marketplace add ggons/agent-skills && claude plugin install count-integrity@ggons-agent-skills
 ```
 
-Tested with Claude Code and Codex CLI. The agent loads the skill when its description matches the task; in Claude Code you can also call it with `/count-integrity`.
+**Codex CLI and other agents that read `SKILL.md`** — copy the folder into the project's skills directory:
+
+```bash
+git clone --depth 1 https://github.com/ggons/agent-skills /tmp/agent-skills && mkdir -p .agents/skills && cp -r /tmp/agent-skills/skills/count-integrity .agents/skills/
+```
+
+For Claude Code without plugins, copy the same folder to `~/.claude/skills/` (every project) or `.claude/skills/` (one project).
+
+Tested with Claude Code and Codex CLI. The agent loads the skill when its description matches the task; in Claude Code you can also call it by name.
 
 The scripts need only Python 3 and work without any agent:
 
 ```bash
-PATTERN='bg-panel-muted' EXT='.tsx' EXCLUDE='\.test\.' python3 count-integrity/scripts/live-count.py src
-ANCHOR='className={' PATTERN='bg-panel-muted' EXT='.tsx' python3 count-integrity/scripts/multiline-attr-count.py src
-TARGET='src/components/Dialog.tsx:210' python3 count-integrity/scripts/is-live.py
+S=skills/count-integrity/scripts
+PATTERN='bg-panel-muted' EXT='.tsx' EXCLUDE='\.test\.' python3 $S/live-count.py src
+ANCHOR='className={' PATTERN='bg-panel-muted' EXT='.tsx' python3 $S/multiline-attr-count.py src
+TARGET='src/components/Dialog.tsx:210' python3 $S/is-live.py
 ```
 
 ## Why this one
